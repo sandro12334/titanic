@@ -139,26 +139,38 @@ def test(model, dataloader, loss_func, acc_func=accuracy_score, device=device):
   return loss, acc
 
 
-# train loop
-epochs = 1000
-results = {
-  "train_loss": [],
-  "train_acc": [],
-  "test_loss": [],
-  "test_acc": []
-}
+## Save & Load Model
+model_path = 'titanic_model.pth'
 
-for epoch in range(epochs):
-  print(f"Epoch: {epoch+1}")
+if os.path.exists(model_path):
+  # load model
+  print(f"Model exists. Loading...")
+  model.load_state_dict(torch.load(model_path, weights_only=True))
+else:
+  # train loop
+  epochs = 500
+  results = {
+    "train_loss": [],
+    "train_acc": [],
+    "test_loss": [],
+    "test_acc": []
+  }
 
-  train_loss, train_acc = train(model, train_dataloader, loss_fn, optimizer, accuracy_score)
+  for epoch in range(epochs):
+    print(f"Epoch: {epoch+1}")
 
-  test_loss, test_acc = test(model, test_dataloader, loss_fn, accuracy_score)
+    train_loss, train_acc = train(model, train_dataloader, loss_fn, optimizer, accuracy_score)
+
+    test_loss, test_acc = test(model, test_dataloader, loss_fn, accuracy_score)
 
 
-  results['train_loss'].append(train_loss)
-  results['train_acc'].append(train_acc)
-  results['test_loss'].append(test_loss)
-  results['test_acc'].append(test_acc)
+    results['train_loss'].append(train_loss)
+    results['train_acc'].append(train_acc)
+    results['test_loss'].append(test_loss)
+    results['test_acc'].append(test_acc)
 
-  print(f"Train Loss: {train_loss:.2f} | Train Accuracy: {train_acc*100:.2f}\nTest Loss: {test_loss:.2f} | Test Accuracy: {test_acc*100:.2f}")
+    print(f"Train Loss: {train_loss:.2f} | Train Accuracy: {train_acc*100:.2f}\nTest Loss: {test_loss:.2f} | Test Accuracy: {test_acc*100:.2f}")
+
+  # save model
+  torch.save(model.state_dict(), model_path)
+  print(f"Model has been saved!")
